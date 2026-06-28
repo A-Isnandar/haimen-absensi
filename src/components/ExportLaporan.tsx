@@ -133,7 +133,12 @@ const ExportLaporan: React.FC<ExportLaporanProps> = ({ karyawanList: _karyawanLi
       .gte('tanggal', startDate)
       .lte('tanggal', endDate);
     if (error) throw error;
-    return (data || []) as AbsensiRow[];
+    return (data || []).map((row: any) => ({
+      ...row,
+      master_karyawan: Array.isArray(row.master_karyawan)
+        ? row.master_karyawan[0] ?? null
+        : row.master_karyawan ?? null,
+    })) as AbsensiRow[];
   };
 
   // ── PDF Download ───────────────────────────────────────────────
@@ -220,9 +225,15 @@ const ExportLaporan: React.FC<ExportLaporanProps> = ({ karyawanList: _karyawanLi
             typeof data.cell.raw === 'object' &&
             'colSpan' in (data.cell.raw as object)
           ) {
-            data.cell.styles.fillColor = (data.cell.raw as AutoTableCell).styles
+            const srcFill = (data.cell.raw as AutoTableCell).styles
               ? ((data.cell.raw as AutoTableCell).styles as { fillColor: number[] }).fillColor
-              : [40, 50, 171];
+              : undefined;
+            if (Array.isArray(srcFill)) {
+              const [r = 0, g = 0, b = 0] = srcFill;
+              data.cell.styles.fillColor = [r, g, b];
+            } else {
+              data.cell.styles.fillColor = [40, 50, 171];
+            }
           }
         },
         margin: { left: 14, right: 14 },
