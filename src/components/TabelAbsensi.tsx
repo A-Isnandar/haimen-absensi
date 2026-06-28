@@ -48,8 +48,6 @@ const TabelAbsensi: React.FC<TabelAbsensiProps> = ({
   const selectedDateObj = parseISO(selectedDate);
 
   const canGoNext = selectedDate < today;
-  const canGoPrev = true; // bisa mundur bebas (sampai batas data 3 bulan)
-
   const goToPrevDay = () => {
     onDateChange(format(subDays(selectedDateObj, 1), 'yyyy-MM-dd'));
   };
